@@ -21,6 +21,8 @@ function fromCents(cents: number): number {
   return cents / 100;
 }
 
+
+//used integer cents so comparisons become exact and it will make refund calculations safer
 export function invoiceTotals(
   items: LineItem[],
   payments: { amount: number }[],

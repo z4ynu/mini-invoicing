@@ -14,9 +14,21 @@ const SELECT_INVOICE = `
   JOIN customers c ON c.id = i.customer_id`;
 
 /** Loads one invoice with its line items, payments and totals. */
-export async function loadInvoice(db: Db, invoiceId: number) {
-  const { rows } = await db.query<InvoiceRow>(`${SELECT_INVOICE} WHERE i.id = $1`, [invoiceId]);
+
+//my comment: loads invoice for org instead
+export async function loadInvoiceForOrg(
+  db: Db,
+  invoiceId: number,
+  orgId: number,
+) {
+  const { rows } = await db.query<InvoiceRow>(
+    //the additional AND condition is to ensure that invoice belongs to signed-in users org
+    `${SELECT_INVOICE} WHERE i.id = $1 AND i.org_id = $2`,
+    [invoiceId, orgId],
+  );
+
   if (!rows[0]) return null;
+
   return withDetails(db, rows[0]);
 }
 
