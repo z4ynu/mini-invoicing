@@ -84,6 +84,7 @@ describe("invoices API", () => {
       .expect(400);
   });
 
+  //return 404 instead of 403 so that it doesn't reveal whether another orgs invoice exists
   it("does not return another organisation's invoice", async () => {
     const res = await request(app)
       .get("/api/invoices/3")
@@ -91,5 +92,28 @@ describe("invoices API", () => {
       .expect(404);
 
     expect(res.body).toEqual({ error: "Invoice not found" });
+  });
+
+  //refunding test for task 3
+  it("records a refund", async () => {
+    const res = await request(app)
+      .post("/api/invoices/1/refunds")
+      .set("Authorization", MARIA)
+      .send({ amount: 25.5 })
+      .expect(201);
+
+    expect(res.body).toMatchObject({
+      number: "HP-1001",
+      total: 500,
+      paid: 500,
+      refunded: 25.5,
+      balance: 25.5,
+      status: "partial",
+    });
+
+    expect(res.body.refunds).toHaveLength(1);
+    expect(res.body.refunds[0]).toMatchObject({
+      amount: 25.5,
+    });
   });
 });
