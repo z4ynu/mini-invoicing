@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mini Invoicing Mentor"
+  short_description: "Guided debugging and implementation coaching"
+  default_prompt: "Use $mini-invoicing-mentor to guide me through the next task without taking away the learning."
