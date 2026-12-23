@@ -37,8 +37,13 @@ export async function listInvoices(db: Db, orgId: number) {
     `${SELECT_INVOICE} WHERE i.org_id = $1 ORDER BY i.id`,
     [orgId],
   );
-  const invoices = await Promise.all(rows.map((row) => withDetails(db, row)));
-  return invoices.map(({ items, payments, ...summary }) => summary);
+    const invoices = await Promise.all(
+    rows.map((row) => withDetails(db, row)),
+  );
+
+  return invoices.map(
+    ({ items, payments, refunds, ...summary }) => summary,
+  );
 }
 
 // numeric columns come back from Postgres as strings, hence the Number() calls.
@@ -94,13 +99,11 @@ async function withDetails(db: Db, invoice: InvoiceRow) {
     amount: Number(row.amount),
   }));
 
-  return {
+    return {
     ...invoice,
     items,
     payments,
     refunds,
     ...invoiceTotals(items, payments, refunds),
   };
-
-  return { ...invoice, items, payments, ...invoiceTotals(items, payments) };
 }
