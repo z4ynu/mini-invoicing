@@ -1,0 +1,15 @@
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c2733; background: #f5f7f9; }
+main { max-width: 860px; margin: 0 auto; padding: 24px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #dfe5ea; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.selected { background: #eaf3f8; }
+.link { padding: 0; border: 0; background: none; color: #0b6285; font: inherit; text-decoration: underline; cursor: pointer; }
+section { margin-top: 24px; padding: 8px 24px 24px; background: #fff; }
+input, select, button { font: inherit; }
+.status { padding: 2px 8px; border-radius: 4px; font-size: 14px; font-weight: 500; }
+.paid { background: #dcf2e3; color: #17572f; }
+.partial { background: #fdefd0; color: #6e4a00; }
+.unpaid { background: #e6eaee; color: #37434e; }
+.error { color: #a32020; }
