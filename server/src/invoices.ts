@@ -43,22 +43,64 @@ export async function listInvoices(db: Db, orgId: number) {
 
 // numeric columns come back from Postgres as strings, hence the Number() calls.
 async function withDetails(db: Db, invoice: InvoiceRow) {
-  const itemRows = await db.query<{ id: number; description: string; quantity: string; unitPrice: string }>(
+  const itemRows = await db.query<{
+    id: number;
+    description: string;
+    quantity: string;
+    unitPrice: string;
+  }>(
     `SELECT id, description, quantity, unit_price AS "unitPrice"
      FROM line_items WHERE invoice_id = $1 ORDER BY id`,
     [invoice.id],
   );
-  const paymentRows = await db.query<{ id: number; amount: string; createdAt: Date }>(
+  const paymentRows = await db.query<{
+    id: number;
+    amount: string;
+    createdAt: Date;
+  }>(
     `SELECT id, amount, created_at AS "createdAt"
      FROM payments WHERE invoice_id = $1 ORDER BY created_at, id`,
     [invoice.id],
   );
 
+  //refund for task 3
+  const refundRows = await db.query<{
+    id: number;
+    amount: string;
+    createdAt: Date;
+  }>(
+    `SELECT id, amount, created_at AS "createdAt"
+   FROM refunds
+   WHERE invoice_id = $1
+   ORDER BY created_at, id`,
+    [invoice.id],
+  );
+
   const items = itemRows.rows.map((row) => {
-    const item = { ...row, quantity: Number(row.quantity), unitPrice: Number(row.unitPrice) };
+    const item = {
+      ...row,
+      quantity: Number(row.quantity),
+      unitPrice: Number(row.unitPrice),
+    };
     return { ...item, total: lineTotal(item) };
   });
-  const payments = paymentRows.rows.map((row) => ({ ...row, amount: Number(row.amount) }));
+  const payments = paymentRows.rows.map((row) => ({
+    ...row,
+    amount: Number(row.amount),
+  }));
+
+  const refunds = refundRows.rows.map((row) => ({
+    ...row,
+    amount: Number(row.amount),
+  }));
+
+  return {
+    ...invoice,
+    items,
+    payments,
+    refunds,
+    ...invoiceTotals(items, payments, refunds),
+  };
 
   return { ...invoice, items, payments, ...invoiceTotals(items, payments) };
 }
