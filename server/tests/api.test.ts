@@ -35,6 +35,13 @@ describe("invoices API", () => {
     expect(res.body.payments).toHaveLength(1);
   });
 
+  it("marks an exactly paid invoice as paid", async () => {
+    const res = await request(app).get("/api/invoices/2").set("Authorization", MARIA).expect(200);
+    expect(res.body).toMatchObject({ number: "HP-1002", total: 820.1, paid: 820.1, balance: 0, status: "paid"});
+    expect(res.body.items).toHaveLength(2);
+    expect(res.body.payments).toHaveLength(3);
+  });
+
   it("records a payment", async () => {
     const res = await request(app)
       .post("/api/invoices/7/payments")
