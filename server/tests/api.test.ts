@@ -116,4 +116,44 @@ describe("invoices API", () => {
       amount: 25.5,
     });
   });
+
+
+  //over-refund protection
+  it("rejects a refund larger than the refundable amount", async () => {
+  const res = await request(app)
+    .post("/api/invoices/1/refunds")
+    .set("Authorization", MARIA)
+    .send({ amount: 501 })
+    .expect(400);
+
+  expect(res.body).toEqual({
+    error: "Refund is more than the refundable amount",
+  });
+});
+
+//cross-organization protection
+it("does not refund another organisation's invoice", async () => {
+  const res = await request(app)
+    .post("/api/invoices/3/refunds")
+    .set("Authorization", MARIA)
+    .send({ amount: 10 })
+    .expect(404);
+
+  expect(res.body).toEqual({
+    error: "Invoice not found",
+  });
+});
+
+//invalid amount protection
+it("rejects an invalid refund amount", async () => {
+  const res = await request(app)
+    .post("/api/invoices/1/refunds")
+    .set("Authorization", MARIA)
+    .send({ amount: 0 })
+    .expect(400);
+
+  expect(res.body).toEqual({
+    error: "Amount must be a positive number",
+  });
+});
 });
