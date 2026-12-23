@@ -18,7 +18,10 @@ describe("invoices API", () => {
   });
 
   it("lists the invoices for the signed-in user's organisation", async () => {
-    const res = await request(app).get("/api/invoices").set("Authorization", MARIA).expect(200);
+    const res = await request(app)
+      .get("/api/invoices")
+      .set("Authorization", MARIA)
+      .expect(200);
     expect(res.body.map((i: { number: string }) => i.number)).toEqual([
       "HP-1001",
       "HP-1002",
@@ -29,15 +32,33 @@ describe("invoices API", () => {
   });
 
   it("returns an invoice with its items and payments", async () => {
-    const res = await request(app).get("/api/invoices/1").set("Authorization", MARIA).expect(200);
-    expect(res.body).toMatchObject({ number: "HP-1001", total: 500, paid: 500, balance: 0, status: "paid" });
+    const res = await request(app)
+      .get("/api/invoices/1")
+      .set("Authorization", MARIA)
+      .expect(200);
+    expect(res.body).toMatchObject({
+      number: "HP-1001",
+      total: 500,
+      paid: 500,
+      balance: 0,
+      status: "paid",
+    });
     expect(res.body.items).toHaveLength(2);
     expect(res.body.payments).toHaveLength(1);
   });
 
   it("marks an exactly paid invoice as paid", async () => {
-    const res = await request(app).get("/api/invoices/2").set("Authorization", MARIA).expect(200);
-    expect(res.body).toMatchObject({ number: "HP-1002", total: 820.1, paid: 820.1, balance: 0, status: "paid"});
+    const res = await request(app)
+      .get("/api/invoices/2")
+      .set("Authorization", MARIA)
+      .expect(200);
+    expect(res.body).toMatchObject({
+      number: "HP-1002",
+      total: 820.1,
+      paid: 820.1,
+      balance: 0,
+      status: "paid",
+    });
     expect(res.body.items).toHaveLength(2);
     expect(res.body.payments).toHaveLength(3);
   });
@@ -48,7 +69,11 @@ describe("invoices API", () => {
       .set("Authorization", MARIA)
       .send({ amount: 200 })
       .expect(201);
-    expect(res.body).toMatchObject({ paid: 200, balance: 745, status: "partial" });
+    expect(res.body).toMatchObject({
+      paid: 200,
+      balance: 745,
+      status: "partial",
+    });
   });
 
   it("rejects a payment larger than the balance", async () => {
@@ -57,5 +82,14 @@ describe("invoices API", () => {
       .set("Authorization", MARIA)
       .send({ amount: 1000 })
       .expect(400);
+  });
+
+  it("does not return another organisation's invoice", async () => {
+    const res = await request(app)
+      .get("/api/invoices/3")
+      .set("Authorization", MARIA)
+      .expect(404);
+
+    expect(res.body).toEqual({ error: "Invoice not found" });
   });
 });
