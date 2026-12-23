@@ -39,3 +39,10 @@ CREATE TABLE payments (
   amount     numeric(12,2) NOT NULL CHECK (amount > 0),
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE refunds (
+  id         serial PRIMARY KEY,
+  invoice_id integer NOT NULL REFERENCES invoices(id),
+  amount     numeric(12,2) NOT NULL CHECK (amount > 0),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
