@@ -8,8 +8,21 @@ th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #dfe5ea;
 .link { padding: 0; border: 0; background: none; color: #0b6285; font: inherit; text-decoration: underline; cursor: pointer; }
 section { margin-top: 24px; padding: 8px 24px 24px; background: #fff; }
 input, select, button { font: inherit; }
+input { min-height: 44px; padding: 2px 8px; box-sizing: border-box; }
+button:not(.link) { min-height: 44px; padding: 8px 12px; cursor: pointer; }
+button:disabled, input:disabled { cursor: not-allowed; opacity: 0.65; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #77b7d2; outline-offset: 2px; }
+.invoice-actions { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: start; margin-top: 20px; }
+.invoice-actions form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.invoice-actions small { flex-basis: 100%; color: #52616d; }
 .status { padding: 2px 8px; border-radius: 4px; font-size: 14px; font-weight: 500; }
 .paid { background: #dcf2e3; color: #17572f; }
 .partial { background: #fdefd0; color: #6e4a00; }
 .unpaid { background: #e6eaee; color: #37434e; }
 .error { color: #a32020; }
+
+@media (max-width: 600px) {
+  main { padding: 16px; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+  section { padding: 8px 16px 20px; }
+}

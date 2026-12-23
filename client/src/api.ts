@@ -5,6 +5,7 @@ export interface InvoiceSummary {
   customerName: string;
   total: number;
   paid: number;
+  refunded: number;
   balance: number;
   status: "unpaid" | "partial" | "paid";
 }
@@ -12,6 +13,7 @@ export interface InvoiceSummary {
 export interface Invoice extends InvoiceSummary {
   items: { id: number; description: string; quantity: number; unitPrice: number; total: number }[];
   payments: { id: number; amount: number; createdAt: string }[];
+  refunds: { id: number; amount: number; createdAt: string }[];
 }
 
 async function request<T>(token: string, path: string, init?: RequestInit): Promise<T> {
@@ -30,6 +32,12 @@ export const fetchInvoice = (token: string, id: number) => request<Invoice>(toke
 
 export const recordPayment = (token: string, id: number, amount: number) =>
   request<Invoice>(token, `/invoices/${id}/payments`, {
+    method: "POST",
+    body: JSON.stringify({ amount }),
+  });
+
+export const recordRefund = (token: string, id: number, amount: number) =>
+  request<Invoice>(token, `/invoices/${id}/refunds`, {
     method: "POST",
     body: JSON.stringify({ amount }),
   });
